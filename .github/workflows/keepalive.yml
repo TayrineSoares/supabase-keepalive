@@ -1,0 +1,27 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 15 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    env:
+      PGSSLMODE: require
+    steps:
+      - name: Ping native HUB (qdiemzajijgtyweoniea)
+        if: always()
+        env:
+          DB_URL: ${{ secrets.HUB_NATIVE_DB_URL }}
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select now();"
+
+      - name: Ping old project (pvpcyhvypeggpuvpjafw)
+        if: always()
+        env:
+          DB_URL: ${{ secrets.HUB_OLD_DB_URL }}
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select now();"
